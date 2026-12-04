@@ -22,6 +22,7 @@ Entries marked *inferred* rest on signal 3 only. Changing a label is a one-field
 | Slay the Spire Clone | `Unity-2D` | Gameplay | **Owner-confirmed.** 39 solo commits, Mar–Nov 2026. |
 | Balatro Clone | `Balatro-Clone` | Gameplay | **Owner-confirmed.** 20 hand commits, Mar–Jun 2025. AI was used only for a recent refactor (pull request #1, Nov 2026), noted at the end of its recipe page. |
 | UnderWatch | `Booomjam2026` | Gameplay | **Owner-confirmed:** Richard wrote most of the code himself (32 of 39 commits). The repository does contain a `CLAUDE.md`. |
+| Sokoban TUI | `sokoban-tui` | Gameplay | Added December 3, 2026. 8 hand commits, Nov 26–Dec 3, 2026 (Duke C++ course final). CI, release workflows, per-platform paths, and the README came afterwards in three pull requests made with Claude Code, noted at the end of its recipe page. Label follows the owner's Balatro rule; not yet owner-confirmed. |
 | GameDev Hub | `my-web` | Software | 143 solo commits, Nov 2024–Feb 2025, no agent files or trailers. |
 | Multithreaded Run-Length Encoder | `lab3`, `lab4` | Software | NYU Operating Systems labs, late 2023: pthread worker pool; FAT32 recovery tool. |
 | Hollow Knight–Style Platformer | `IntermediateGamDevFinal` | Gameplay | 135 commits, 65 PRs, Fall 2023; four contributors, owner has the most commits (55). Uses third-party art. |
@@ -54,6 +55,7 @@ Entries marked *inferred* rest on signal 3 only. Changing a label is a one-field
 | `underwatch.jpg` | The local WebGL build run in headless Chrome; frame from the gym camera feed during a new game. |
 | `platformer.jpg` | `Assets/Scenes/Main.unity` rendered from the main camera in Unity 6000.3 batch mode (project is 2022.3; edit-mode render, cropped). |
 | `ggj-2026.jpg` | `Assets/Scenes/RQScene.unity` rendered the same way. Edit-mode render: runtime-spawned objects are absent. |
+| `sokoban-tui.png` | The local Windows build (`bin/sokoban.exe`) run in a hidden 64×16 console: new game, six moves. The console's text and attributes were read with the Win32 console API and drawn in Consolas at 1280×720; it is not a pixel screenshot of a terminal window. |
 | `heritage-devlog.jpg` | The live site in headless Chrome. |
 | `network-editor.jpg` | `tools/editor/index.html` from the repository, opened locally with the bundled “Chase map”. |
 | Code cards | Verbatim excerpts: `nyuenc.c` (lab3, debug comments trimmed) and `main.py` (VB_Resume, dedented). The Heritage Afterlife card is a diagram summarized from its README, not source code. |

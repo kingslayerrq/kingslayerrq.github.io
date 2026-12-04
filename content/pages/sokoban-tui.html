@@ -1,0 +1,102 @@
+<main id="main" class="recipe wrap">
+  <section class="case-hero" aria-labelledby="case-title">
+    <a class="text-link" href="projects.html#sokoban-tui">← Back to the menu</a>
+    <p class="eyebrow accent">{{recipe_head}} / C++ systems / sokoban-tui</p>
+    <h1 id="case-title">Push a crate.<br><em>Take it back.</em></h1>
+    <p class="case-lead">A terminal Sokoban in C++17 and ncurses, started as the final project for a C++ course at Duke. The rules live in a library that never touches the terminal, undo runs on a stack I wrote by hand, and a save file is a replay.</p>
+    <div class="tags"><span>C++17</span><span>ncurses</span><span>Class templates</span><span>State machine</span><span>Make · CMake</span><span>GitHub Actions</span></div>
+    <div class="project-links"><a class="text-link" href="https://github.com/kingslayerrq/sokoban-tui">View repository ↗</a><a class="text-link" href="https://github.com/kingslayerrq/sokoban-tui/releases">Download a build ↗</a><a class="text-link" href="#undo">How undo works ↓</a><a class="text-link" href="#saves">Saves as replays ↓</a></div>
+  </section>
+  <figure class="case-shot"><a href="assets/sokoban-tui.png" aria-label="Open the full-size Sokoban play screen"><img src="assets/sokoban-tui.png" width="1280" height="720" alt="Sokoban play screen in a terminal: a header with the level number and a count of 6 moves, a walled board drawn in ASCII with the player, one crate already on its goal and one still to push, and a line of key hints"></a><figcaption><span class="accent">LEVEL 1, SIX MOVES IN</span> The screen of the Windows build, read from its console buffer while the game was running and drawn here in Consolas. <code>p</code> is the player, <code>b</code> a crate, <code>G</code> a goal, and <code>*</code> a crate on its goal.</figcaption></figure>
+  <section class="case-section case-overview" aria-labelledby="overview-title">
+    <div><p class="eyebrow">The engineering question</p><h2 id="overview-title">Where do the<br>rules live?</h2></div>
+    <div><p>Sokoban has few rules: walk, push one crate, never pull. That makes it a good place to practice the parts of C++ around the rules: ownership, value types, templates, and a build that works on three operating systems.</p><p>I kept the game state away from the drawing code. Everything in <code>src/core</code> compiles into a static library with no ncurses in it, and the screens can only read it through const accessors.</p><p class="case-note">Source reviewed at commit <code>c6f021b</code>. Excerpts below are quoted from that commit; the full source is in the public repository.</p></div>
+  </section>
+  <nav class="case-jump" aria-label="Recipe sections"><a href="#layout">01 Layout</a><a href="#undo">02 Undo</a><a href="#saves">03 Saves</a><a href="#screens">04 Screens</a><a href="#delivery">05 Delivery</a></nav>
+  <section class="case-section" id="layout" aria-labelledby="layout-title">
+    <p class="eyebrow">01 / Layout</p><h2 id="layout-title">Three folders, one direction.</h2>
+    <p class="section-intro">The UI depends on the core, and the core depends on nothing but the standard library.</p>
+    <div class="reflection-grid"><article><span class="accent">src/core</span><h3>The rules</h3><p><code>Position</code>, <code>Level</code>, <code>Move</code>, <code>LinkedStack</code>, and <code>Game</code>. Built as <code>libcore.a</code>; no ncurses header is included anywhere in it.</p></article><article><span class="accent">src/ui</span><h3>The screens</h3><p><code>MenuScreen</code>, <code>PlayScreen</code>, and <code>WinScreen</code> derive from an abstract <code>Screen</code> with two methods: <code>draw</code> and <code>handleInput</code>.</p></article><article><span class="accent">src/platform</span><h3>The file locations</h3><p>Finds the <code>levels/</code> folder next to the executable and the per-user save folder on Windows, macOS, and Linux.</p></article></div>
+    <ol class="pipeline"><li><strong>Key press</strong><p><code>getch()</code> blocks in the main loop and hands the key to the current screen.</p></li><li><strong>Screen</strong><p><code>PlayScreen</code> maps an arrow key to a <code>Direction</code> and calls <code>Game::move</code>.</p></li><li><strong>Rules</strong><p><code>Level::tryMove</code> checks the next two tiles and moves the player, and the crate if there is one.</p></li><li><strong>History</strong><p>A legal move is pushed onto the undo stack. Then the screen is redrawn from the level.</p></li></ol>
+    <p>Levels are plain text files, so a new one needs no recompile. A level is checked when it loads: exactly one player, at least one crate, and as many goals as crates. Anything else is rejected before play starts.</p>
+  </section>
+  <section class="case-section" id="undo" aria-labelledby="undo-title">
+    <p class="eyebrow">02 / Undo</p><h2 id="undo-title">A move knows how to reverse itself.</h2>
+    <p class="section-intro">A <code>Move</code> is two fields: the direction, and whether a crate was pushed. That is enough to walk any move backwards.</p>
+    <div class="case-code"><div><h3>Reverse one step</h3><p>If the move pushed a crate, the crate is now one tile ahead of the player. It goes back to where the player is standing, and the player steps back.</p><p>Undo pops one move at a time, all the way to the start of the level. The move counter in the header is the size of the stack.</p><p class="case-note">Level.cpp · <code>Level::undo</code></p></div><pre><code>void Level::undo(const Move &amp;move)
+{
+    if (move.boxPushed)
+    {
+        Position currBoxPosition = playerPosition + toDelta(move.direction);
+        auto boxIdx = boxIndex(currBoxPosition);
+        assert(boxIdx);
+        boxPositions[*boxIdx] = playerPosition;
+    }
+    playerPosition -= toDelta(move.direction);
+};</code></pre></div>
+    <details class="code-detail" id="code-stack"><summary><span><span class="accent">&lt;/&gt;</span> Inside the code <span class="summary-note">/ the stack behind it</span></span><span class="expand" aria-hidden="true">+</span></summary><div class="code-body"><div><h4>A stack written by hand.</h4><p><code>LinkedStack&lt;T&gt;</code> is a singly linked list class template. It owns its nodes, so it has its own destructor, a deep-copying copy constructor, and copy assignment through copy-and-swap.</p><p>The copies matter: loading a save builds a second <code>Game</code> and assigns it over the first, which copies the whole move history.</p><a class="text-link" href="https://github.com/kingslayerrq/sokoban-tui/blob/c6f021b8cc72d855cfef3d8560ba64180b2afc4a/src/core/LinkedStack.h">LinkedStack.h ↗</a></div><pre><code>void swap(LinkedStack&lt;T&gt; &amp;other)
+{
+    using std::swap;
+    swap(head, other.head);
+    swap(size, other.size);
+}
+
+LinkedStack &amp;operator=(LinkedStack&lt;T&gt; rhs)
+{
+    this-&gt;swap(rhs);
+    return *this;
+}
+
+~LinkedStack()
+{
+    clear();
+}</code></pre></div></details>
+  </section>
+  <section class="case-section" id="saves" aria-labelledby="saves-title">
+    <p class="eyebrow">03 / Saves</p><h2 id="saves-title">A save is a replay.</h2>
+    <p class="section-intro">The save file has two lines: the level index, and the moves so far as letters, oldest first. The six moves in the screenshot above would be saved as <code>0</code> and <code>luuldd</code>.</p>
+    <div class="case-code"><div><h3>Load by playing it again</h3><p>Loading starts a fresh copy of the level and makes each saved move through the same <code>Game::move</code> the player uses. If any move is illegal on that level, the save is corrupt and the load fails.</p><p>The running game is only replaced after every move has replayed, so a bad save leaves it untouched.</p><p class="case-note">Game.cpp · excerpt from <code>Game::load</code></p></div><pre><code>for (const char&amp; c:line2) {
+    bool replayedMove = localGame.move(toDirection(c));
+    if (!replayedMove) {
+        return false;
+    }
+}
+// ...
+// assign when verified
+*this = localGame;
+return true;</code></pre></div>
+    <div class="case-columns"><div><h3>What this buys</h3><p>The file never stores crate positions, so it cannot describe a board the rules could not reach. Undo also keeps working after a load, because the history is rebuilt along with the board.</p></div><div><h3>What it costs</h3><p>Loading takes time in proportion to the number of moves, and a save stops loading if its level file is edited afterwards. For puzzles this size both are acceptable.</p></div></div>
+  </section>
+  <section class="case-section" id="screens" aria-labelledby="screens-title">
+    <p class="eyebrow">04 / Screens</p><h2 id="screens-title">The main loop holds one pointer.</h2>
+    <div class="case-code"><div><h3>Screens return where to go next</h3><p>Each screen handles a key and returns a <code>Transition</code>: stay, go to the menu, play, or win screen, or quit. The loop swaps the screen when asked and otherwise draws the same one again.</p><p>The loop never checks which screen it is holding. Adding a screen means one new class and one new case in <code>nextScreen</code>.</p><p class="case-note">main.cpp · the main loop</p></div><pre><code>Screen* current = new MenuScreen(game);
+while (true) {
+    erase();
+    current-&gt;draw();
+    refresh();
+
+    // blocks until a key is pressed
+    int inputKey = getch();
+    Transition t = current-&gt;handleInput(inputKey);
+    if (t == Transition::Quit) {
+        break;
+    }
+    Screen* next = nextScreen(t, game);
+    if (next != nullptr) {
+        delete current;
+        current = next;
+    }
+}</code></pre></div>
+  </section>
+  <section class="case-section" id="delivery" aria-labelledby="delivery-title">
+    <p class="eyebrow">05 / Delivery</p><h2 id="delivery-title">Built on three systems, played by a script.</h2>
+    <div class="reflection-grid"><article><span class="accent">Build matrix</span><h3>Linux, macOS, Windows</h3><p>Every push builds with Make on all three (Windows through MSYS2 UCRT64, linked statically) and once more with CMake.</p></article><article><span class="accent">Smoke test</span><h3>A real play-through</h3><p>On Linux the game is rebuilt with AddressSanitizer and UBSan, then a script plays it through a pseudo-terminal: new game, moves, undo, restart, save, quit.</p></article><article><span class="accent">Releases</span><h3>Tag to download</h3><p>Pushing a version tag builds all three platforms and attaches them to a GitHub release. Version 0.1.0 is published.</p></article></div>
+    <p class="case-note">Built November–December 2026. The game itself is my coursework; the CI and release workflows, the per-platform file lookup in <code>src/platform</code>, and the repository README were added afterwards with Claude Code as an assistant.</p>
+  </section>
+  <section class="case-section" aria-labelledby="reflection-title">
+    <p class="eyebrow">Engineering reflection</p><h2 id="reflection-title">What I would do next.</h2>
+    <div class="case-columns"><div><h3>Test the core directly</h3><p>The rules are already a library with no terminal in it, but the only automated check plays the whole program. Unit tests for <code>Level::tryMove</code>, undo, and save loading would be quick to add and would say exactly what broke.</p></div><div><h3>Keep the scope honest</h3><p>Two levels ship with the game, the board is drawn in one colour, and the screens are still owned through raw pointers. More levels are a text file each; <code>std::unique_ptr</code> for the current screen is the next cleanup.</p></div></div>
+  </section>
+  <div class="case-end"><h2>Small board.<br><em>Checked rules.</em></h2><a class="button primary" href="projects.html">Back to the menu ←</a></div>
+  <p class="project-note">Sokoban is a puzzle design by Hiroyuki Imabayashi, first published by Thinking Rabbit in 1982. This is a course implementation of its rules.</p>
+</main>

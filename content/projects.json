@@ -87,6 +87,42 @@
     "image_alt": "UnderWatch surveillance view: a fisheye camera feed of two prisoners in the gym, with the camera map and power, handcuff, and coffee meters"
   },
   {
+    "id": "sokoban-tui",
+    "title": "Sokoban TUI",
+    "category": "Gameplay engineering",
+    "track": "gameplay",
+    "build": "hand",
+    "tier": "feature",
+    "year": "2026",
+    "role": "Solo · final project for a C++ course at Duke",
+    "summary": "Terminal Sokoban in C++17 with ncurses: game rules in a library with no terminal code, unlimited undo on a hand-written linked-stack template, screens as a small state machine, and saves stored as move replays that are checked on load. CI builds Linux, macOS, and Windows and plays the game through a pseudo-terminal under sanitizers.",
+    "tags": [
+      "C++17",
+      "ncurses",
+      "Class templates",
+      "State machine",
+      "Make · CMake",
+      "GitHub Actions"
+    ],
+    "image": "assets/sokoban-tui.png",
+    "image_alt": "Sokoban play screen in a terminal: an ASCII board with the player, one crate on its goal and one still to push, a move counter, and key hints",
+    "url": "sokoban-tui.html",
+    "link_label": "See the recipe",
+    "links": [
+      {
+        "label": "Source",
+        "url": "https://github.com/kingslayerrq/sokoban-tui"
+      },
+      {
+        "label": "Download",
+        "url": "https://github.com/kingslayerrq/sokoban-tui/releases"
+      }
+    ],
+    "featured": true,
+    "page": "sokoban-tui",
+    "drink": "Warehouse Mule"
+  },
+  {
     "id": "my-web",
     "title": "GameDev Hub",
     "category": "Software engineering",
