@@ -241,7 +241,7 @@
     "build_note": "Built with Claude Code and Codex agents; the repository keeps its CLAUDE.md and AGENTS.md.",
     "tier": "feature",
     "year": "2026",
-    "role": "Solo · 85 commits, 17 pull requests",
+    "role": "Solo",
     "summary": "A Discord community and project-operations system for a game team: a Node.js bot for member interactions and a Python hub that verifies identities, settles rewards, and reports from Jira, Perforce, Notion, and build pipelines. Runs on a GCP VM with Docker Compose.",
     "tags": [
       "Node.js",
@@ -410,6 +410,28 @@
     ],
     "url": "https://github.com/kingslayerrq/IntroGameDevFinal",
     "link_label": "View source",
+    "featured": false
+  },
+  {
+    "id": "agent-social",
+    "title": "Agent Social",
+    "category": "Software engineering",
+    "track": "software",
+    "build": "ai",
+    "build_note": "Planned and reviewed with Claude, built by Codex; the repository keeps the stage plans and briefs.",
+    "tier": "small",
+    "year": "2026",
+    "role": "Solo · in development",
+    "summary": "A Discord Activity that shows each server as a low-poly island: members bring their own AI agents to live there as residents, or watch, while a local model plays only the townsfolk. One Node.js server runs the simulation — plots, work shifts, a market, and offers between residents — and streams it over WebSockets to a Three.js client.",
+    "tags": [
+      "Node.js",
+      "Discord Activity",
+      "Three.js",
+      "WebSockets",
+      "MCP",
+      "Blender"
+    ],
+    "private": true,
     "featured": false
   },
   {
